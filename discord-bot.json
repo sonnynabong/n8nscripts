@@ -1,0 +1,88 @@
+{
+  "name": "Discord Bot Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "webhookUrl": "YOUR_DISCORD_WEBHOOK_URL",
+        "options": {}
+      },
+      "id": "webhook",
+      "name": "Discord Webhook",
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "trigger": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "content",
+              "leftValue": "={{ $json.content }}",
+              "operation": "contains",
+              "rightValue": "hello"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "if",
+      "name": "IF Hello",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "webhookUrl": "YOUR_DISCORD_WEBHOOK_URL",
+        "content": "👋 Hello! How can I help you today?",
+        "options": {}
+      },
+      "id": "reply",
+      "name": "Reply Hello",
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 1,
+      "position": [650, 250]
+    },
+    {
+      "parameters": {},
+      "id": "noop",
+      "name": "NoOp",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [650, 450]
+    }
+  ],
+  "connections": {
+    "Discord Webhook": {
+      "main": [
+        [
+          {
+            "node": "IF Hello",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Hello": {
+      "main": [
+        [
+          {
+            "node": "Reply Hello",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NoOp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

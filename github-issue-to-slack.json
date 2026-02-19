@@ -1,0 +1,42 @@
+{
+  "name": "GitHub Issue to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "hookRegex": ".*",
+        "options": {}
+      },
+      "id": "webhook",
+      "name": "GitHub Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "trigger": true
+    },
+    {
+      "parameters": {
+        "channel": "#github",
+        "text": "🔔 New Issue: {{ $json.issue.title }}\n\n{{ $json.issue.html_url }}",
+        "options": {}
+      },
+      "id": "slack",
+      "name": "Slack Notify",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [450, 300]
+    }
+  ],
+  "connections": {
+    "GitHub Webhook": {
+      "main": [
+        [
+          {
+            "node": "Slack Notify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
