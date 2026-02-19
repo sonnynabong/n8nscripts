@@ -1,0 +1,57 @@
+{
+  "name": "Slack File Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "watch",
+        "path": "/uploads",
+        "options": {
+          "recursive": false
+        }
+      },
+      "id": "ftp-watch",
+      "name": "Watch Files (FTP/SFTP)",
+      "type": "n8n-nodes-base.ftp",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "trigger": true,
+      "credentials": {
+        "ftp": {
+          "id": "1",
+          "name": "FTP server"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "channel": "#general",
+        "text": "New file uploaded: {{ $json.name }}",
+        "options": {}
+      },
+      "id": "slack",
+      "name": "Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [450, 300],
+      "credentials": {
+        "slackApiToken": {
+          "id": "1",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Watch Files (FTP/SFTP)": {
+      "main": [
+        [
+          {
+            "node": "Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "name": "RSS Feed Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://your-feed.com/rss",
+        "options": {}
+      },
+      "id": "rss",
+      "name": "RSS Read",
+      "type": "n8n-nodes-base.rssRead",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "date",
+              "leftValue": "={{ $json.isoDate }}",
+              "operation": "after",
+              "rightValue": "={{ $env.LAST_CHECK }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "if-new",
+      "name": "IF - New Items Only",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "channel": "#news",
+        "text": "🗞️ New RSS Post: {{ $json.title }}\n\n{{ $json.link }}",
+        "options": {}
+      },
+      "id": "slack",
+      "name": "Slack Notify",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [650, 250],
+      "credentials": {
+        "slackApiToken": {
+          "id": "1",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "no-op",
+      "name": "NoOp",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [650, 450]
+    }
+  ],
+  "connections": {
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "IF - New Items Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - New Items Only": {
+      "main": [
+        [
+          {
+            "node": "Slack Notify",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NoOp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
